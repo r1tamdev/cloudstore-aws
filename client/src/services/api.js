@@ -4,7 +4,10 @@ const BASE_URL = import.meta.env.VITE_API_BASE_URL
 
 async function getToken() {
   const session = await fetchAuthSession()
-  return session.tokens?.idToken?.toString()
+  console.log('Session:', session)
+  const token= session.tokens?.idToken?.toString()
+  console.log('Token:', token)
+  return token
 }
 
 async function authFetch(path,options ={}){
@@ -12,12 +15,12 @@ async function authFetch(path,options ={}){
   const res = await fetch(`${BASE_URL}${path}`, {
     ...options,
     headers: {
-      ...options.headers,
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
+      'Authorization': token,
+          ...options.headers
     }
   })
-  if(!res.ok) throw new Error(`API error! status: ${res.status}`)
+  if(!res.ok) throw new Error(`API error: ${res.status}`)
   return res.json()
 }
 
